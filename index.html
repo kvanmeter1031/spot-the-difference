@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spot the Difference - Office Edition</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; background: #f2f2f2; }
+  h1 { color: #333; }
+  #game { margin: 20px auto; max-width: 800px; }
+  canvas { border: 2px solid #333; cursor: crosshair; }
+  #info { margin-top: 10px; font-size: 18px; }
+</style>
+</head>
+<body>
+  <h1>Spot the Difference</h1>
+  <div id="game">
+    <canvas id="canvas" width="700" height="450"></canvas>
+    <div id="info">Found: <span id="found">0</span>/10</div>
+  </div>
+
+<script>
+// Basic example with hotspots
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let imgA = new Image();
+let imgB = new Image();
+let toggle = true;
+
+imgA.src = "officeA.jpg";
+imgB.src = "officeB.jpg";
+
+let hotspots = [
+  {x:120,y:80,r:20,found:false},
+  {x:220,y:150,r:20,found:false},
+  {x:350,y:100,r:20,found:false},
+  {x:480,y:200,r:20,found:false},
+  {x:600,y:120,r:20,found:false},
+  {x:150,y:300,r:20,found:false},
+  {x:300,y:280,r:20,found:false},
+  {x:450,y:330,r:20,found:false},
+  {x:550,y:250,r:20,found:false},
+  {x:650,y:180,r:20,found:false}
+];
+
+imgA.onload = () => ctx.drawImage(imgA,0,0,700,450);
+
+canvas.addEventListener("click", (e)=>{
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  hotspots.forEach(h=>{
+    if(!h.found){
+      let dx = x-h.x, dy = y-h.y;
+      if(Math.sqrt(dx*dx+dy*dy) < h.r){
+        h.found = true;
+        ctx.beginPath();
+        ctx.arc(h.x,h.y,h.r,0,2*Math.PI);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "red";
+        ctx.stroke();
+        document.getElementById("found").textContent =
+          hotspots.filter(h=>h.found).length;
+      }
+    }
+  });
+});
+
+// Toggle images every 2s to highlight differences
+setInterval(()=>{
+  ctx.clearRect(0,0,700,450);
+  if(toggle){ ctx.drawImage(imgA,0,0,700,450); }
+  else { ctx.drawImage(imgB,0,0,700,450); }
+  hotspots.filter(h=>h.found).forEach(h=>{
+    ctx.beginPath();
+    ctx.arc(h.x,h.y,h.r,0,2*Math.PI);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "red";
+    ctx.stroke();
+  });
+  toggle = !toggle;
+},2000);
+</script>
+</body>
+</html>
